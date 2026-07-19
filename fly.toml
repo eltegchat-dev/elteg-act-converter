@@ -1,0 +1,24 @@
+# Fly.io app config for the Word→PDF conversion service.
+# Deploy with: fly launch --no-deploy   (creates the app once)
+#              fly deploy               (ships this config)
+#
+# Uses the official Gotenberg image directly — no custom server code.
+# Gotenberg wraps LibreOffice behind a simple HTTP API:
+#   POST /forms/libreoffice/convert   (multipart file upload -> PDF back)
+
+app = "elteg-act-converter"           # change if this name is taken
+primary_region = "fra"                # Frankfurt — closest free region to Georgia
+
+[build]
+  image = "gotenberg/gotenberg:8"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = true    # sleeps when idle — this is what keeps it free
+  auto_start_machines = true   # wakes up automatically on the next request
+  min_machines_running = 0     # $0 when nobody is using it
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
